@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import AdminEmptyState from '../../../components/AdminEmptyState';
 import {
   fetchAdminDataset,
   formatMoney,
@@ -20,13 +21,13 @@ export default function CertificatesPage() {
   }, []);
 
   const certificates = sales.map((s) => ({
-    id: s.certificate_number || s.id,
+    id: s.certificate_number || s.id || 'CERT-PENDING',
     tagId: s.sticker_uid || s.sticker_id || 'UNASSIGNED',
-    title: s.artwork_title,
+    title: s.artwork_title || 'Untitled Artwork',
     artist: s.artist_name || 'Verified Artist',
-    registeredBy: s.registered_by || 'West Gallery',
-    collector: s.collector_name,
-    collectorEmail: s.collector_email,
+    registeredBy: s.registered_by || 'Direct Registry',
+    collector: s.collector_name || 'Private Collector',
+    collectorEmail: s.collector_email || '',
     date: formatShortDate(s.created_at),
     price: formatMoney(s.artwork_price_cents),
   }));
@@ -36,14 +37,14 @@ export default function CertificatesPage() {
   );
 
   const filtered = certificates.filter((c) => {
-    const q = search.toLowerCase();
+    const q = search.toLowerCase().trim();
     const matchesSearch =
       !q ||
-      c.id.toLowerCase().includes(q) ||
-      c.title.toLowerCase().includes(q) ||
-      c.artist.toLowerCase().includes(q) ||
-      c.tagId.toLowerCase().includes(q) ||
-      c.collector.toLowerCase().includes(q);
+      String(c.id).toLowerCase().includes(q) ||
+      String(c.title).toLowerCase().includes(q) ||
+      String(c.artist).toLowerCase().includes(q) ||
+      String(c.tagId).toLowerCase().includes(q) ||
+      String(c.collector).toLowerCase().includes(q);
     const matchesGallery =
       selectedGallery === 'ALL' || c.registeredBy === selectedGallery;
     return matchesSearch && matchesGallery;
@@ -107,15 +108,39 @@ export default function CertificatesPage() {
         </div>
       </div>
 
-      <div className="bg-[#161B26] border border-slate-800 rounded-2xl p-6 shadow-xl overflow-x-auto">
+      <div className="bg-[#120F0A] border border-[#262015] rounded-2xl p-6 shadow-xl overflow-x-auto">
         {loading ? (
-          <p className="text-xs text-slate-400 py-6">
-            Loading certificates from Supabase...
-          </p>
+          <div className="py-12 flex flex-col items-center gap-3">
+            <div className="w-7 h-7 rounded-full border-2 border-[#D4AF37]/25 border-t-[#E6C76B] animate-spin" />
+            <p className="text-xs text-[#9E9484]">
+              Loading certificates from Supabase...
+            </p>
+          </div>
         ) : filtered.length === 0 ? (
-          <p className="text-xs text-slate-400 py-6">
-            No matching certificates found. Sign in as Admin to inspect full `artwork_sales` history.
-          </p>
+          <AdminEmptyState
+            icon="🛡️"
+            title={
+              certificates.length === 0
+                ? 'No digital certificates yet'
+                : 'No certificates match your filters'
+            }
+            description={
+              certificates.length === 0
+                ? 'Certificates issued from artwork checkouts and provenance transfers will appear here.'
+                : 'Try clearing your search query or switching the gallery filter.'
+            }
+            actionLabel={
+              search || selectedGallery !== 'ALL' ? 'Clear Filters' : undefined
+            }
+            onAction={
+              search || selectedGallery !== 'ALL'
+                ? () => {
+                    setSearch('');
+                    setSelectedGallery('ALL');
+                  }
+                : undefined
+            }
+          />
         ) : (
           <table className="w-full text-left text-xs">
             <thead>

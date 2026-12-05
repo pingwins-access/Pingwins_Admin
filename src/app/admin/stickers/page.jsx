@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import AdminEmptyState from '../../../components/AdminEmptyState';
 import { fetchAdminDataset, formatShortDate } from '../../../lib/adminData';
 
 export default function StickersPage() {
@@ -71,15 +72,30 @@ export default function StickersPage() {
         </div>
       </div>
 
-      <div className="bg-[#161B26] border border-slate-800 rounded-2xl p-6 shadow-xl overflow-x-auto">
+      <div className="bg-[#120F0A] border border-[#262015] rounded-2xl p-6 shadow-xl overflow-x-auto">
         {loading ? (
-          <p className="text-xs text-slate-400 py-6">
-            Loading stickers from Supabase...
-          </p>
+          <div className="py-12 flex flex-col items-center gap-3">
+            <div className="w-7 h-7 rounded-full border-2 border-[#D4AF37]/25 border-t-[#E6C76B] animate-spin" />
+            <p className="text-xs text-[#9E9484]">
+              Loading stickers from Supabase...
+            </p>
+          </div>
         ) : filtered.length === 0 ? (
-          <p className="text-xs text-slate-400 py-6">
-            No stickers matched this filter.
-          </p>
+          <AdminEmptyState
+            icon="🏷️"
+            title={
+              tags.length === 0
+                ? 'No smart stickers registered yet'
+                : 'No stickers matched this filter'
+            }
+            description={
+              tags.length === 0
+                ? 'Registered BLE + NFC tags and telemetry updates from mobile apps will appear here.'
+                : 'Reset the status filter to view all registered and unclaimed tags.'
+            }
+            actionLabel={filter !== 'ALL' ? 'Show All Tags' : undefined}
+            onAction={filter !== 'ALL' ? () => setFilter('ALL') : undefined}
+          />
         ) : (
           <table className="w-full text-left text-xs">
             <thead>

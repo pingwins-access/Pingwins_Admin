@@ -24,6 +24,7 @@ export default function AdminShell({ children }) {
   const [password, setPassword] = useState('');
   const [authError, setAuthError] = useState('');
   const [authLoading, setAuthLoading] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const loadSessionProfile = async () => {
     setCheckingAuth(true);
@@ -56,6 +57,10 @@ export default function AdminShell({ children }) {
     };
   }, []);
 
+  useEffect(() => {
+    setMobileMenuOpen(false);
+  }, [pathname]);
+
   const handleSignIn = async (e) => {
     e.preventDefault();
     setAuthLoading(true);
@@ -86,7 +91,9 @@ export default function AdminShell({ children }) {
       }
       setPassword('');
     } catch (err) {
-      setAuthError(err?.message || 'Invalid credentials or missing Admin access.');
+      setAuthError(
+        err?.message || 'Invalid credentials or missing Admin access.'
+      );
     } finally {
       setAuthLoading(false);
     }
@@ -107,6 +114,7 @@ export default function AdminShell({ children }) {
             alt="PINGWINS"
             className="w-16 h-16 rounded-2xl mx-auto border border-[#D4AF37]/30 shadow-lg shadow-[#D4AF37]/10 object-cover"
           />
+          <div className="w-8 h-8 mx-auto rounded-full border-2 border-[#D4AF37]/25 border-t-[#E6C76B] animate-spin" />
           <p className="text-xs font-bold uppercase tracking-[0.28em] text-[#D4AF37]">
             PINGWINS Admin Portal
           </p>
@@ -116,12 +124,11 @@ export default function AdminShell({ children }) {
     );
   }
 
-  // Gate 1: Must be signed in
   if (!user) {
     return (
-      <div className="min-h-screen bg-[#070604] text-[#F5EFE6] flex items-center justify-center p-6 relative overflow-hidden">
+      <div className="min-h-screen bg-[#070604] text-[#F5EFE6] flex items-center justify-center p-4 sm:p-6 relative overflow-hidden">
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(212,175,55,0.14),transparent_55%)]" />
-        <div className="w-full max-w-md bg-[#120F0A]/95 border border-[#D4AF37]/25 rounded-3xl p-8 shadow-2xl relative z-10 backdrop-blur-xl">
+        <div className="w-full max-w-md bg-[#120F0A]/95 border border-[#D4AF37]/25 rounded-3xl p-6 sm:p-8 shadow-2xl relative z-10 backdrop-blur-xl">
           <div className="flex flex-col items-center text-center mb-8">
             <img
               src="/images/pingwins-emblem.png"
@@ -199,21 +206,28 @@ export default function AdminShell({ children }) {
     );
   }
 
-  // Gate 2: Must have role === 'Admin'
   if (profile?.role !== 'Admin') {
     return (
-      <div className="min-h-screen bg-[#070604] text-[#F5EFE6] flex items-center justify-center p-6">
+      <div className="min-h-screen bg-[#070604] text-[#F5EFE6] flex items-center justify-center p-4 sm:p-6">
         <div className="w-full max-w-md bg-[#120F0A] border border-rose-500/30 rounded-3xl p-8 text-center shadow-2xl">
           <img
             src="/images/pingwins-emblem.png"
             alt="PINGWINS"
             className="w-16 h-16 rounded-2xl mx-auto border border-[#D4AF37]/25 mb-4 object-cover"
           />
-          <h2 className="text-xl font-black text-white">Admin Privileges Required</h2>
+          <h2 className="text-xl font-black text-white">
+            Admin Privileges Required
+          </h2>
           <p className="text-xs text-[#A89E8E] mt-2 leading-relaxed">
-            Signed in as <span className="text-white font-semibold">{user.email}</span> (role:{' '}
-            <span className="text-amber-300 font-semibold">{profile?.role || 'User'}</span>). Only{' '}
-            <span className="text-[#E6C76B] font-semibold">Admin</span> accounts can access{' '}
+            Signed in as{' '}
+            <span className="text-white font-semibold">{user.email}</span>{' '}
+            (role:{' '}
+            <span className="text-amber-300 font-semibold">
+              {profile?.role || 'User'}
+            </span>
+            ). Only{' '}
+            <span className="text-[#E6C76B] font-semibold">Admin</span> accounts
+            can access{' '}
             <span className="font-mono text-white">admin.pingwins.io</span>.
           </p>
           <div className="mt-6 flex flex-col gap-3">
@@ -241,78 +255,127 @@ export default function AdminShell({ children }) {
     user?.email ||
     'Administrator';
 
-  return (
-    <div className="min-h-screen bg-[#090806] text-[#F5EFE6] flex">
-      <aside className="w-68 bg-[#100D08] border-r border-[#262015] flex flex-col justify-between p-6 shrink-0">
-        <div>
-          <div className="flex items-center gap-3 mb-9">
-            <img
-              src="/images/pingwins-emblem.png"
-              alt="PINGWINS"
-              className="w-11 h-11 rounded-xl border border-[#D4AF37]/30 object-cover"
-            />
-            <div>
-              <h1 className="text-lg font-black tracking-[0.18em] text-white">
-                PINGWINS
-              </h1>
-              <div className="flex items-center gap-1.5 mt-0.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                <p className="text-[10px] text-[#E6C76B] tracking-wider uppercase font-bold">
-                  Admin Portal
-                </p>
-              </div>
+  const SidebarContent = () => (
+    <>
+      <div>
+        <div className="flex items-center gap-3 mb-8">
+          <img
+            src="/images/pingwins-emblem.png"
+            alt="PINGWINS"
+            className="w-11 h-11 rounded-xl border border-[#D4AF37]/30 object-cover"
+          />
+          <div>
+            <h1 className="text-lg font-black tracking-[0.18em] text-white">
+              PINGWINS
+            </h1>
+            <div className="flex items-center gap-1.5 mt-0.5">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+              <p className="text-[10px] text-[#E6C76B] tracking-wider uppercase font-bold">
+                Admin Portal
+              </p>
             </div>
           </div>
-
-          <nav className="space-y-1.5">
-            {NAV_ITEMS.map((item) => {
-              const active =
-                pathname === item.href || pathname === item.shortPath;
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className={`flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition ${
-                    active
-                      ? 'bg-[#D4AF37]/15 text-[#E6C76B] border border-[#D4AF37]/30'
-                      : 'text-[#A89E8E] hover:bg-[#1B160E] hover:text-white border border-transparent'
-                  }`}
-                >
-                  <span>{item.icon}</span>
-                  <span>{item.label}</span>
-                </Link>
-              );
-            })}
-          </nav>
         </div>
 
-        <div className="space-y-3 pt-6 border-t border-[#262015]">
-          <div className="p-3.5 rounded-xl bg-[#16120B] border border-[#2C2417]">
-            <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-400">
-              Admin Verified
-            </p>
-            <p className="text-xs font-bold text-white truncate mt-1">
-              {resolvedName}
-            </p>
-            <p className="text-[11px] text-[#8E8475] truncate">{user.email}</p>
-            <button
-              onClick={handleSignOut}
-              className="mt-3 w-full py-1.5 rounded-lg bg-[#211B11] hover:bg-[#2D2518] text-[11px] font-semibold text-[#E6C76B] transition"
-            >
-              Sign Out
-            </button>
-          </div>
+        <nav className="space-y-1.5">
+          {NAV_ITEMS.map((item) => {
+            const active =
+              pathname === item.href || pathname === item.shortPath;
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={`flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition ${
+                  active
+                    ? 'bg-[#D4AF37]/15 text-[#E6C76B] border border-[#D4AF37]/30'
+                    : 'text-[#A89E8E] hover:bg-[#1B160E] hover:text-white border border-transparent'
+                }`}
+              >
+                <span>{item.icon}</span>
+                <span>{item.label}</span>
+              </Link>
+            );
+          })}
+        </nav>
+      </div>
 
-          <a
-            href="/"
-            className="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-[#15120C] hover:bg-[#1E1910] border border-[#2A2318] text-[11px] font-semibold text-[#C6B89E] transition"
+      <div className="space-y-3 pt-6 border-t border-[#262015]">
+        <div className="p-3.5 rounded-xl bg-[#16120B] border border-[#2C2417]">
+          <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-400">
+            Admin Verified
+          </p>
+          <p className="text-xs font-bold text-white truncate mt-1">
+            {resolvedName}
+          </p>
+          <p className="text-[11px] text-[#8E8475] truncate">{user.email}</p>
+          <button
+            onClick={handleSignOut}
+            className="mt-3 w-full py-1.5 rounded-lg bg-[#211B11] hover:bg-[#2D2518] text-[11px] font-semibold text-[#E6C76B] transition"
           >
-            ← View Public Website
-          </a>
+            Sign Out
+          </button>
         </div>
+
+        <a
+          href="/"
+          className="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-[#15120C] hover:bg-[#1E1910] border border-[#2A2318] text-[11px] font-semibold text-[#C6B89E] transition"
+        >
+          ← View Public Website
+        </a>
+      </div>
+    </>
+  );
+
+  return (
+    <div className="min-h-screen bg-[#090806] text-[#F5EFE6] flex flex-col lg:flex-row">
+      {/* Mobile / Tablet Top Bar */}
+      <header className="lg:hidden sticky top-0 z-40 bg-[#100D08]/95 backdrop-blur-xl border-b border-[#262015] px-4 py-3 flex items-center justify-between">
+        <div className="flex items-center gap-2.5">
+          <img
+            src="/images/pingwins-emblem.png"
+            alt="PINGWINS"
+            className="w-9 h-9 rounded-lg border border-[#D4AF37]/30 object-cover"
+          />
+          <div>
+            <p className="text-sm font-black tracking-[0.16em] text-white leading-none">
+              PINGWINS
+            </p>
+            <p className="text-[10px] font-bold uppercase tracking-wider text-[#E6C76B] mt-0.5">
+              Admin Portal
+            </p>
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={() => setMobileMenuOpen((v) => !v)}
+          aria-label="Toggle admin menu"
+          className="px-3 py-2 rounded-xl bg-[#1A160E] border border-[#2C2417] text-xs font-bold text-[#E6C76B]"
+        >
+          {mobileMenuOpen ? 'Close ✕' : 'Menu ☰'}
+        </button>
+      </header>
+
+      {/* Mobile Drawer */}
+      {mobileMenuOpen && (
+        <div
+          className="lg:hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex"
+          onClick={() => setMobileMenuOpen(false)}
+        >
+          <aside
+            className="w-72 max-w-[85vw] bg-[#100D08] border-r border-[#262015] flex flex-col justify-between p-6 h-full overflow-y-auto"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <SidebarContent />
+          </aside>
+        </div>
+      )}
+
+      {/* Desktop Sidebar */}
+      <aside className="hidden lg:flex w-72 bg-[#100D08] border-r border-[#262015] flex-col justify-between p-6 shrink-0 sticky top-0 h-screen overflow-y-auto">
+        <SidebarContent />
       </aside>
 
-      <main className="flex-1 overflow-y-auto p-8 bg-[radial-gradient(ellipse_at_top_right,rgba(212,175,55,0.06),transparent_45%)]">
+      <main className="flex-1 min-w-0 overflow-y-auto p-4 sm:p-6 lg:p-8 bg-[radial-gradient(ellipse_at_top_right,rgba(212,175,55,0.06),transparent_45%)]">
         {children}
       </main>
     </div>

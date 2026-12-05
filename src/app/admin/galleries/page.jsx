@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import AdminEmptyState from '../../../components/AdminEmptyState';
 import { fetchAdminDataset, formatMoney } from '../../../lib/adminData';
 
 export default function GalleriesPage() {
@@ -95,15 +96,20 @@ export default function GalleriesPage() {
         </div>
       </div>
 
-      <div className="bg-[#161B26] border border-slate-800 rounded-2xl p-6 shadow-xl overflow-x-auto">
+      <div className="bg-[#120F0A] border border-[#262015] rounded-2xl p-6 shadow-xl overflow-x-auto">
         {loading ? (
-          <p className="text-xs text-slate-400 py-6">
-            Loading galleries from Supabase...
-          </p>
+          <div className="py-12 flex flex-col items-center gap-3">
+            <div className="w-7 h-7 rounded-full border-2 border-[#D4AF37]/25 border-t-[#E6C76B] animate-spin" />
+            <p className="text-xs text-[#9E9484]">
+              Loading galleries from Supabase...
+            </p>
+          </div>
         ) : galleries.length === 0 ? (
-          <p className="text-xs text-slate-400 py-6">
-            No gallery sales records visible yet. Sign in as Admin to view connected galleries.
-          </p>
+          <AdminEmptyState
+            icon="🏛️"
+            title="No connected galleries yet"
+            description="Business gallery accounts and 0.25% Stripe payout splits will appear here once galleries register or record artwork sales."
+          />
         ) : (
           <table className="w-full text-left text-xs">
             <thead>

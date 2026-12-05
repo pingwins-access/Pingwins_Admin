@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import AdminEmptyState from '../../../components/AdminEmptyState';
 import {
   fetchAdminDataset,
   formatMoney,
@@ -68,15 +69,22 @@ export default function OrdersPage() {
         </div>
       </div>
 
-      <div className="bg-[#161B26] border border-slate-800 rounded-2xl p-6 shadow-xl overflow-x-auto">
+      <div className="bg-[#120F0A] border border-[#262015] rounded-2xl p-6 shadow-xl overflow-x-auto">
         {loading ? (
-          <p className="text-xs text-slate-400 py-6">
-            Loading orders from Supabase...
-          </p>
+          <div className="py-12 flex flex-col items-center gap-3">
+            <div className="w-7 h-7 rounded-full border-2 border-[#D4AF37]/25 border-t-[#E6C76B] animate-spin" />
+            <p className="text-xs text-[#9E9484]">
+              Loading orders from Supabase...
+            </p>
+          </div>
         ) : orders.length === 0 ? (
-          <p className="text-xs text-slate-400 py-6">
-            No orders found. Sign in as Admin in the sidebar to view and fulfill orders.
-          </p>
+          <AdminEmptyState
+            icon="📦"
+            title="No sticker orders yet"
+            description="When users or galleries order PINGWINS smart sticker packs from the mobile app, orders appear here for tracking and fulfillment."
+            actionLabel="Refresh Orders"
+            onAction={loadOrders}
+          />
         ) : (
           <table className="w-full text-left text-xs">
             <thead>

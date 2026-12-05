@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import AdminEmptyState from '../../../components/AdminEmptyState';
 import { fetchAdminDataset, formatMoney } from '../../../lib/adminData';
 
 export default function AnalyticsPage() {
@@ -38,7 +39,9 @@ export default function AnalyticsPage() {
   // Group sales by Month YYYY
   const monthBuckets = new Map();
   sales.forEach((s) => {
-    const d = new Date(s.created_at || Date.now());
+    if (!s.created_at) return;
+    const d = new Date(s.created_at);
+    if (isNaN(d.getTime())) return;
     const label = d.toLocaleDateString('en-US', {
       month: 'long',
       year: 'numeric',
@@ -103,16 +106,21 @@ export default function AnalyticsPage() {
         </div>
       </div>
 
-      <div className="bg-[#161B26] border border-slate-800 rounded-2xl p-6 shadow-xl">
+      <div className="bg-[#120F0A] border border-[#262015] rounded-2xl p-6 shadow-xl">
         <h3 className="text-sm font-bold text-white mb-4">
           Monthly Registration Volume
         </h3>
         {loading ? (
-          <p className="text-xs text-slate-400">Calculating volume...</p>
+          <div className="py-10 flex flex-col items-center gap-3">
+            <div className="w-7 h-7 rounded-full border-2 border-[#D4AF37]/25 border-t-[#E6C76B] animate-spin" />
+            <p className="text-xs text-[#9E9484]">Calculating volume...</p>
+          </div>
         ) : bars.length === 0 ? (
-          <p className="text-xs text-slate-400">
-            No sales records visible yet. Sign in as Admin to inspect volume breakdown.
-          </p>
+          <AdminEmptyState
+            icon="📈"
+            title="No provenance volume recorded yet"
+            description="Monthly artwork transaction bars and proof-of-provenance fees will appear here once sales are recorded."
+          />
         ) : (
           <div className="space-y-4">
             {bars.map((bar) => {

@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
+import AdminEmptyState from '../../components/AdminEmptyState';
 import {
   fetchAdminDataset,
   formatMoney,
@@ -169,11 +170,18 @@ export default function DashboardOverview() {
         </div>
 
         {loading ? (
-          <p className="text-xs text-slate-400 py-6">Loading certificates...</p>
+          <div className="py-12 flex flex-col items-center gap-3">
+            <div className="w-7 h-7 rounded-full border-2 border-[#D4AF37]/25 border-t-[#E6C76B] animate-spin" />
+            <p className="text-xs text-[#9E9484]">Loading certificates...</p>
+          </div>
         ) : recentCertificates.length === 0 ? (
-          <p className="text-xs text-slate-400 py-6">
-            No certificates visible yet. Sign in as Admin or record an artwork sale to inspect certificates here.
-          </p>
+          <AdminEmptyState
+            icon="📜"
+            title="No digital certificates issued yet"
+            description="Digital ownership proofs will appear here automatically after gallery POS sales or collector registrations."
+            actionLabel="Refresh Overview"
+            onAction={load}
+          />
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">

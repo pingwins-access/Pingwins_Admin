@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import AdminEmptyState from '../../../components/AdminEmptyState';
 import {
   fetchAdminDataset,
   formatShortDate,
@@ -167,15 +168,45 @@ export default function AdminUsersPage() {
             <tbody className="divide-y divide-[#221C12] text-sm">
               {loading && (
                 <tr>
-                  <td colSpan={6} className="py-10 text-center text-[#8E8475]">
-                    Loading users from Supabase...
+                  <td colSpan={6} className="py-12 text-center">
+                    <div className="flex flex-col items-center gap-3">
+                      <div className="w-7 h-7 rounded-full border-2 border-[#D4AF37]/25 border-t-[#E6C76B] animate-spin" />
+                      <span className="text-xs text-[#9E9484]">
+                        Loading users from Supabase...
+                      </span>
+                    </div>
                   </td>
                 </tr>
               )}
               {!loading && filtered.length === 0 && (
                 <tr>
-                  <td colSpan={6} className="py-10 text-center text-[#8E8475]">
-                    No users matched your filter.
+                  <td colSpan={6} className="p-6">
+                    <AdminEmptyState
+                      icon="👥"
+                      title={
+                        users.length === 0
+                          ? 'No user accounts found'
+                          : 'No users match your filter'
+                      }
+                      description={
+                        users.length === 0
+                          ? 'Registered collectors, gallery partners, and admins will appear here.'
+                          : 'Clear the search box or switch the role filter to view all users.'
+                      }
+                      actionLabel={
+                        search || roleFilter !== 'ALL'
+                          ? 'Reset Filters'
+                          : 'Refresh Directory'
+                      }
+                      onAction={
+                        search || roleFilter !== 'ALL'
+                          ? () => {
+                              setSearch('');
+                              setRoleFilter('ALL');
+                            }
+                          : load
+                      }
+                    />
                   </td>
                 </tr>
               )}

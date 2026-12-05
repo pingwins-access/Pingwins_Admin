@@ -114,6 +114,7 @@ const PREVIEW_SCREENS = [
 
 export default function PublicLandingPage() {
   const [activeScreen, setActiveScreen] = useState(PREVIEW_SCREENS[0]);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [formState, setFormState] = useState({
     name: '',
     email: '',
@@ -149,12 +150,12 @@ export default function PublicLandingPage() {
 
       {/* Top Sticky Navbar */}
       <header className="sticky top-0 z-40 border-b border-[#241E14]/90 bg-[#070604]/85 backdrop-blur-xl">
-        <div className="max-w-6xl mx-auto px-6 h-18 py-3.5 flex items-center justify-between gap-4">
-          <a href="#" className="flex items-center gap-3 group">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 py-3 flex items-center justify-between gap-3">
+          <a href="#" className="flex items-center gap-3 group shrink-0">
             <img
               src="/images/pingwins-emblem.png"
               alt="PINGWINS"
-              className="w-10 h-10 rounded-xl border border-[#D4AF37]/35 object-cover shadow-md shadow-[#D4AF37]/15 group-hover:border-[#E6C76B] transition"
+              className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl border border-[#D4AF37]/35 object-cover shadow-md shadow-[#D4AF37]/15 group-hover:border-[#E6C76B] transition"
             />
             <div>
               <span className="text-sm font-black tracking-[0.22em] text-white block leading-none">
@@ -181,7 +182,7 @@ export default function PublicLandingPage() {
             </a>
           </nav>
 
-          <div className="flex items-center gap-2.5">
+          <div className="hidden sm:flex items-center gap-2.5">
             <Link
               href="/admin"
               className="px-3.5 py-2 rounded-xl bg-[#15120B] hover:bg-[#1E1910] border border-[#2F2719] text-xs font-bold text-[#E6C76B] transition"
@@ -195,19 +196,79 @@ export default function PublicLandingPage() {
               Request Access
             </a>
           </div>
+
+          <button
+            type="button"
+            onClick={() => setMobileNavOpen((v) => !v)}
+            aria-label="Toggle navigation menu"
+            className="md:hidden px-3 py-2 rounded-xl bg-[#15120B] border border-[#2F2719] text-xs font-bold text-[#E6C76B]"
+          >
+            {mobileNavOpen ? '✕' : '☰'}
+          </button>
         </div>
+
+        {mobileNavOpen && (
+          <div className="md:hidden border-t border-[#241E14] bg-[#0B0906] px-4 py-4 space-y-3">
+            <div className="grid grid-cols-2 gap-2 text-xs font-semibold text-[#D6CBB8]">
+              <a
+                href="#features"
+                onClick={() => setMobileNavOpen(false)}
+                className="px-3 py-2.5 rounded-xl bg-[#14100A] border border-[#262015]"
+              >
+                Features
+              </a>
+              <a
+                href="#workflow"
+                onClick={() => setMobileNavOpen(false)}
+                className="px-3 py-2.5 rounded-xl bg-[#14100A] border border-[#262015]"
+              >
+                Workflow
+              </a>
+              <a
+                href="#platform"
+                onClick={() => setMobileNavOpen(false)}
+                className="px-3 py-2.5 rounded-xl bg-[#14100A] border border-[#262015]"
+              >
+                Platform
+              </a>
+              <a
+                href="#contact"
+                onClick={() => setMobileNavOpen(false)}
+                className="px-3 py-2.5 rounded-xl bg-[#14100A] border border-[#262015]"
+              >
+                Contact
+              </a>
+            </div>
+            <div className="flex gap-2 pt-1">
+              <Link
+                href="/admin"
+                onClick={() => setMobileNavOpen(false)}
+                className="flex-1 text-center py-2.5 rounded-xl bg-[#15120B] border border-[#2F2719] text-xs font-bold text-[#E6C76B]"
+              >
+                Admin Portal
+              </Link>
+              <a
+                href="#contact"
+                onClick={() => setMobileNavOpen(false)}
+                className="flex-1 text-center py-2.5 rounded-xl bg-gradient-to-r from-[#E6C76B] to-[#C89B2B] text-[#141008] text-xs font-black"
+              >
+                Request Access
+              </a>
+            </div>
+          </div>
+        )}
       </header>
 
       <main className="relative z-10">
         {/* Hero Section */}
-        <section className="max-w-6xl mx-auto px-6 pt-16 pb-20 lg:pt-20 lg:pb-24">
+        <section className="max-w-6xl mx-auto px-4 sm:px-6 pt-12 pb-16 lg:pt-20 lg:pb-24">
           <div className="max-w-3xl">
-            <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#15110A] border border-[#D4AF37]/30 text-[11px] font-bold uppercase tracking-[0.2em] text-[#E6C76B] mb-6">
+            <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#15110A] border border-[#D4AF37]/30 text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.2em] text-[#E6C76B] mb-6">
               <span className="w-1.5 h-1.5 rounded-full bg-[#E6C76B]" />
               Physical Provenance & Smart Tag Platform
             </span>
 
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight text-white leading-[1.06]">
+            <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight text-white leading-[1.08]">
               Scan stickers. Verify ownership. Track real-world assets{' '}
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#F0D788] to-[#C59528]">
                 with confidence.
@@ -233,16 +294,16 @@ export default function PublicLandingPage() {
               ))}
             </div>
 
-            <div className="mt-8 flex flex-wrap items-center gap-3.5">
+            <div className="mt-8 flex flex-col sm:flex-row sm:items-center gap-3.5">
               <a
                 href="#contact"
-                className="px-6 py-3.5 rounded-xl bg-gradient-to-r from-[#E6C76B] to-[#C89B2B] hover:brightness-105 text-[#141008] font-black text-sm transition shadow-xl shadow-[#D4AF37]/20"
+                className="w-full sm:w-auto text-center px-6 py-3.5 rounded-xl bg-gradient-to-r from-[#E6C76B] to-[#C89B2B] hover:brightness-105 text-[#141008] font-black text-sm transition shadow-xl shadow-[#D4AF37]/20"
               >
                 Request Access
               </a>
               <a
                 href="#workflow"
-                className="px-6 py-3.5 rounded-xl bg-[#120F0A] hover:bg-[#1B160F] border border-[#2D2518] text-[#F5EFE6] font-bold text-sm transition"
+                className="w-full sm:w-auto text-center px-6 py-3.5 rounded-xl bg-[#120F0A] hover:bg-[#1B160F] border border-[#2D2518] text-[#F5EFE6] font-bold text-sm transition"
               >
                 See How It Works
               </a>
@@ -323,7 +384,7 @@ export default function PublicLandingPage() {
         {/* Capabilities 2x2 Grid */}
         <section
           id="features"
-          className="max-w-6xl mx-auto px-6 py-18 lg:py-22 border-t border-[#1E1911]"
+          className="max-w-6xl mx-auto px-4 sm:px-6 py-16 lg:py-24 border-t border-[#1E1911]"
         >
           <div className="max-w-2xl mb-12">
             <span className="text-[11px] font-black uppercase tracking-[0.24em] text-[#D4AF37]">
@@ -358,7 +419,7 @@ export default function PublicLandingPage() {
         {/* 3-Step Workflow */}
         <section
           id="workflow"
-          className="max-w-6xl mx-auto px-6 py-18 lg:py-22 border-t border-[#1E1911]"
+          className="max-w-6xl mx-auto px-4 sm:px-6 py-16 lg:py-24 border-t border-[#1E1911]"
         >
           <div className="max-w-2xl mb-12">
             <span className="text-[11px] font-black uppercase tracking-[0.24em] text-[#D4AF37]">
@@ -395,7 +456,7 @@ export default function PublicLandingPage() {
         {/* Platform Depth */}
         <section
           id="platform"
-          className="max-w-6xl mx-auto px-6 py-18 lg:py-22 border-t border-[#1E1911]"
+          className="max-w-6xl mx-auto px-4 sm:px-6 py-16 lg:py-24 border-t border-[#1E1911]"
         >
           <div className="bg-[#110E09] border border-[#2A2216] rounded-3xl p-7 sm:p-10">
             <div className="max-w-2xl mb-8">
@@ -432,7 +493,7 @@ export default function PublicLandingPage() {
         </section>
 
         {/* Architecture & Scale */}
-        <section className="max-w-6xl mx-auto px-6 py-18 lg:py-22 border-t border-[#1E1911]">
+        <section className="max-w-6xl mx-auto px-4 sm:px-6 py-16 lg:py-24 border-t border-[#1E1911]">
           <div className="max-w-2xl mb-10">
             <span className="text-[11px] font-black uppercase tracking-[0.24em] text-[#D4AF37]">
               ARCHITECTURE
@@ -496,7 +557,7 @@ export default function PublicLandingPage() {
         {/* Contact Section */}
         <section
           id="contact"
-          className="max-w-6xl mx-auto px-6 pt-12 pb-20 border-t border-[#1E1911]"
+          className="max-w-6xl mx-auto px-4 sm:px-6 pt-12 pb-20 border-t border-[#1E1911]"
         >
           <div className="max-w-2xl mb-8">
             <span className="text-[11px] font-black uppercase tracking-[0.24em] text-[#D4AF37]">
@@ -510,7 +571,8 @@ export default function PublicLandingPage() {
             </p>
           </div>
 
-          <div className="bg-[#110E09] border border-[#282116] rounded-3xl p-6 sm:p-8 max-w-3xl">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+            <div className="lg:col-span-7 bg-[#110E09] border border-[#282116] rounded-3xl p-6 sm:p-8">
             {submitNotice && (
               <div className="mb-5 p-4 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-xs font-semibold text-emerald-300">
                 {submitNotice}
@@ -590,11 +652,44 @@ export default function PublicLandingPage() {
               <button
                 type="submit"
                 disabled={submitting}
-                className="px-6 py-3 rounded-xl bg-gradient-to-r from-[#E6C76B] to-[#C89B2B] hover:brightness-105 text-[#141008] font-black text-xs tracking-wide transition shadow-lg shadow-[#D4AF37]/20 disabled:opacity-60"
+                className="w-full sm:w-auto px-6 py-3 rounded-xl bg-gradient-to-r from-[#E6C76B] to-[#C89B2B] hover:brightness-105 text-[#141008] font-black text-xs tracking-wide transition shadow-lg shadow-[#D4AF37]/20 disabled:opacity-60"
               >
                 {submitting ? 'Sending...' : 'Send Inquiry'}
               </button>
             </form>
+            </div>
+
+            <div className="lg:col-span-5 bg-gradient-to-b from-[#16120B] to-[#0D0A06] border border-[#D4AF37]/25 rounded-3xl p-8 flex flex-col items-center justify-center text-center relative overflow-hidden">
+              <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(212,175,55,0.16),transparent_62%)]" />
+              <div className="relative z-10 flex flex-col items-center">
+                <img
+                  src="/images/pingwins-emblem.png"
+                  alt="PINGWINS Official Emblem"
+                  className="w-40 h-40 sm:w-48 sm:h-48 rounded-3xl border border-[#D4AF37]/40 shadow-[0_20px_60px_rgba(212,175,55,0.22)] object-cover mb-6"
+                />
+                <span className="text-base font-black tracking-[0.26em] text-white uppercase">
+                  PINGWINS
+                </span>
+                <p className="text-[11px] font-bold tracking-[0.22em] text-[#E6C76B] uppercase mt-1.5">
+                  Proof It&apos;s Yours
+                </p>
+                <p className="text-xs text-[#A89E8E] mt-4 max-w-xs leading-relaxed">
+                  Verified smart tags, mobile provenance certificates, and real-time asset custody built for artists, collectors, and galleries.
+                </p>
+                <div className="mt-6 flex flex-wrap justify-center gap-2">
+                  {['BLE + NFC Tags', 'iOS & Android', 'Admin Portal'].map(
+                    (badge) => (
+                      <span
+                        key={badge}
+                        className="px-3 py-1 rounded-full bg-[#110E09] border border-[#2C2417] text-[10px] font-bold text-[#D6CBB8]"
+                      >
+                        {badge}
+                      </span>
+                    )
+                  )}
+                </div>
+              </div>
+            </div>
           </div>
         </section>
       </main>
