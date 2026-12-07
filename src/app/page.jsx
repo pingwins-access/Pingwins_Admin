@@ -177,6 +177,9 @@ export default function PublicLandingPage() {
             <a href="#platform" className="hover:text-[#E6C76B] transition">
               Platform
             </a>
+            <Link href="/verify" className="hover:text-[#E6C76B] transition">
+              Verify
+            </Link>
             <a href="#contact" className="hover:text-[#E6C76B] transition">
               Contact
             </a>
@@ -723,6 +726,9 @@ export default function PublicLandingPage() {
             <a href="#platform" className="hover:text-[#E6C76B] transition">
               Platform
             </a>
+            <Link href="/verify" className="hover:text-[#E6C76B] transition">
+              Verify Asset
+            </Link>
             <a href="#contact" className="hover:text-[#E6C76B] transition">
               Contact
             </a>
