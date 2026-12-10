@@ -5,18 +5,81 @@ import Link from 'next/link';
 import { supabase } from '../lib/supabase';
 import { formatShortDate } from '../lib/adminData';
 
+function isArtworkCategory(category) {
+  const lower = String(category || '').toLowerCase();
+  if (!lower) return true;
+  return (
+    lower.includes('art') ||
+    lower.includes('paint') ||
+    lower.includes('sculpt') ||
+    lower.includes('canvas') ||
+    lower.includes('print') ||
+    lower.includes('gallery') ||
+    lower.includes('photo') ||
+    lower.includes('draw') ||
+    lower.includes('mixed media')
+  );
+}
+
 async function lookupPublicRecord(rawId) {
   const clean = (rawId || '').trim();
   if (!clean) return { status: 'empty' };
 
+  // 0. Try privacy-safe SECURITY DEFINER RPC first (bypasses anon RLS safely)
+  try {
+    const { data: rpcData, error: rpcError } = await supabase.rpc(
+      'lookup_public_provenance',
+      { p_query: clean }
+    );
+    if (!rpcError && rpcData) {
+      return {
+        status: rpcData.is_claimed === false ? 'unclaimed' : 'verified',
+        record: {
+          pingwinsId: rpcData.pingwins_id || clean,
+          certificateNumber: rpcData.certificate_number || undefined,
+          title: rpcData.title || 'Authenticated Asset',
+          artist: rpcData.artist || 'Verified Maker',
+          medium: rpcData.medium || 'Registered Asset',
+          isArtwork: Boolean(rpcData.is_artwork),
+          registeredBy: rpcData.registered_by || 'Self-registered',
+          registeredOn: formatShortDate(rpcData.registered_on),
+          photoUrl: rpcData.photo_url || null,
+          registryStatus:
+            rpcData.is_claimed === false
+              ? 'Authentic Tag — Awaiting Registration'
+              : 'Verified Active Provenance',
+        },
+      };
+    }
+  } catch {
+    // Fall through to direct table lookup
+  }
+
+  const upper = clean.toUpperCase();
+  const candidates = new Set([clean, upper]);
+  const serialMatch = upper.match(/^(?:PW|PINGWINS)-0*(\d+)$/);
+  let parsedMinor = null;
+  if (serialMatch?.[1]) {
+    parsedMinor = parseInt(serialMatch[1], 10);
+    const padded = String(parsedMinor).padStart(6, '0');
+    candidates.add(`PW-${padded}`);
+    candidates.add(`PW-${parsedMinor}`);
+    candidates.add(`PINGWINS-${padded}`);
+    candidates.add(`PINGWINS-${parsedMinor}`);
+  }
+  const candidateList = Array.from(candidates);
+
   // 1. Check artwork_sales (selecting ONLY privacy-safe public provenance columns)
   try {
+    const orClauses = candidateList
+      .flatMap((id) => [`sticker_uid.ilike.${id}`, `certificate_number.ilike.${id}`])
+      .join(',');
     const { data, error } = await supabase
       .from('artwork_sales')
       .select(
         'id, certificate_number, sticker_uid, sticker_id, artwork_title, artist_name, medium, registered_by, created_at'
       )
-      .or(`sticker_uid.eq.${clean},certificate_number.eq.${clean}`)
+      .or(orClauses)
       .limit(1);
 
     if (!error && data && data.length > 0) {
@@ -29,6 +92,7 @@ async function lookupPublicRecord(rawId) {
           title: row.artwork_title || 'Authenticated Artwork',
           artist: row.artist_name || 'Verified Artist',
           medium: row.medium || 'Original Artwork',
+          isArtwork: true,
           registeredBy: row.registered_by || 'Self-registered',
           registeredOn: formatShortDate(row.created_at),
           registryStatus: 'Verified Active Provenance',
@@ -41,27 +105,45 @@ async function lookupPublicRecord(rawId) {
 
   // 2. Check stickers registry (stripping private owner_name and location)
   try {
+    const stickerClauses = [
+      ...candidateList.flatMap((id) => [
+        `uid.ilike.${id}`,
+        `serial.ilike.${id}`,
+        `payload->>nfc_id.ilike.${id}`,
+        `payload->>uid.ilike.${id}`,
+        `payload->>certificate_number.ilike.${id}`,
+      ]),
+      ...(parsedMinor !== null ? [`payload->>minor.eq.${parsedMinor}`] : []),
+    ].join(',');
+
     const { data: stData, error: stError } = await supabase
       .from('stickers')
       .select('id, uid, serial, payload, created_at')
-      .or(`uid.eq.${clean},serial.eq.${clean}`)
+      .or(stickerClauses)
       .limit(1);
 
     if (!stError && stData && stData.length > 0) {
       const s = stData[0];
       const p = s.payload || {};
       const isClaimed = Boolean(p.item_name || p.owner_name);
+      const isArt = isArtworkCategory(p.category);
       return {
         status: isClaimed ? 'verified' : 'unclaimed',
         record: {
-          pingwinsId: s.uid || s.serial || clean,
-          certificateNumber: `CERT-${clean.toUpperCase()}`,
+          pingwinsId: s.uid || p.uid || s.serial || clean,
+          certificateNumber: p.certificate_number || `CERT-${clean.toUpperCase()}`,
           title: p.item_name || 'Unclaimed PINGWINS Smart Tag',
-          artist: p.brand || 'Original Creation',
-          medium: p.category || 'Fine Art / Luxury Collectible',
+          artist: p.brand || (isArt ? 'Original Creation' : 'Verified Brand'),
+          medium: p.category || (isArt ? 'Fine Art' : 'Registered Asset'),
+          isArtwork: isArt,
           registeredBy: p.registered_by || 'Self-registered',
           registeredOn: formatShortDate(s.created_at),
-          photoUrl: p.photo_url || null,
+          photoUrl:
+            p.photo_url ||
+            p.photo_path ||
+            (p.photo_base64
+              ? `data:image/jpeg;base64,${p.photo_base64}`
+              : null),
           registryStatus: isClaimed
             ? 'Verified Active Provenance'
             : 'Authentic Tag — Awaiting Registration',
@@ -157,7 +239,7 @@ export default function PublicVerifyClient({ initialId = '' }) {
         >
           <input
             type="text"
-            placeholder="Enter PINGWINS ID (e.g. PW-000001 or CERT-...)"
+            placeholder="Enter PINGWINS ID or Certificate ID (e.g. PW-000001 or PW-CERT-...)"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             className="flex-1 bg-[#080705] border border-[#2A2216] focus:border-[#D4AF37] rounded-xl px-4 py-3 text-sm text-white font-mono placeholder-[#6A6154] outline-none"
@@ -253,6 +335,17 @@ export default function PublicVerifyClient({ initialId = '' }) {
                   </p>
                 </div>
 
+                {result.record.certificateNumber && (
+                  <div className="p-4 rounded-2xl bg-[#0B0906] border border-[#231D13]">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-[#8E8475]">
+                      Certificate ID
+                    </p>
+                    <p className="text-sm font-mono font-bold text-white mt-1">
+                      {result.record.certificateNumber}
+                    </p>
+                  </div>
+                )}
+
                 <div className="p-4 rounded-2xl bg-[#0B0906] border border-[#231D13]">
                   <p className="text-[10px] font-bold uppercase tracking-wider text-[#8E8475]">
                     Registered By
@@ -264,7 +357,7 @@ export default function PublicVerifyClient({ initialId = '' }) {
 
                 <div className="p-4 rounded-2xl bg-[#0B0906] border border-[#231D13]">
                   <p className="text-[10px] font-bold uppercase tracking-wider text-[#8E8475]">
-                    Artist / Creator
+                    {result.record.isArtwork === false ? 'Brand / Maker' : 'Artist / Creator'}
                   </p>
                   <p className="text-sm font-semibold text-white mt-1">
                     {result.record.artist}
@@ -273,7 +366,7 @@ export default function PublicVerifyClient({ initialId = '' }) {
 
                 <div className="p-4 rounded-2xl bg-[#0B0906] border border-[#231D13]">
                   <p className="text-[10px] font-bold uppercase tracking-wider text-[#8E8475]">
-                    Medium / Category
+                    {result.record.isArtwork === false ? 'Category' : 'Medium / Category'}
                   </p>
                   <p className="text-sm font-semibold text-white mt-1">
                     {result.record.medium}

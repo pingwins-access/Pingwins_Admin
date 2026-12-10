@@ -4,6 +4,11 @@ export const metadata = {
   title: "PINGWINS — Proof It's Yours | Physical Asset & Art Provenance",
   description:
     'Scan BLE & NFC security stickers, verify artwork authenticity, issue digital ownership certificates, and track provenance across collectors and galleries.',
+  icons: {
+    icon: '/images/pingwins-emblem.png',
+    shortcut: '/images/pingwins-emblem.png',
+    apple: '/images/pingwins-emblem.png',
+  },
 };
 
 export default function RootLayout({ children }) {

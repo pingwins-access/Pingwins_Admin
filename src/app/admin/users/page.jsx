@@ -10,6 +10,7 @@ import {
 
 export default function AdminUsersPage() {
   const [users, setUsers] = useState([]);
+  const [stickers, setStickers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [roleFilter, setRoleFilter] = useState('ALL');
@@ -24,7 +25,8 @@ export default function AdminUsersPage() {
     setLoading(true);
     try {
       const data = await fetchAdminDataset();
-      setUsers(data.users);
+      setUsers(data.users || []);
+      setStickers(data.stickers || []);
     } finally {
       setLoading(false);
     }
@@ -160,7 +162,7 @@ export default function AdminUsersPage() {
                 <th className="py-3.5 px-5">User / Gallery</th>
                 <th className="py-3.5 px-5">Role</th>
                 <th className="py-3.5 px-5">NFC Hardware ID</th>
-                <th className="py-3.5 px-5">Stickers Allowed</th>
+                <th className="py-3.5 px-5">Registered / Allowed</th>
                 <th className="py-3.5 px-5">Joined</th>
                 <th className="py-3.5 px-5 text-right">Action</th>
               </tr>
@@ -218,6 +220,14 @@ export default function AdminUsersPage() {
                     u.username ||
                     'User';
                   const role = u.role || 'User';
+                  const userEmailLower = (u.email || '').toLowerCase();
+                  const userStickers = stickers.filter((s) => {
+                    const p = s.payload || {};
+                    if (u.userid && p.user_id === u.userid) return true;
+                    if (userEmailLower && String(p.user_email || '').toLowerCase() === userEmailLower) return true;
+                    return false;
+                  });
+                  const allowedCount = Math.max(u.sticker_count ?? 0, userStickers.length);
                   return (
                     <tr
                       key={u.userid}
@@ -246,10 +256,24 @@ export default function AdminUsersPage() {
                         </span>
                       </td>
                       <td className="py-4 px-5 font-mono text-xs text-[#C6B89E]">
-                        {u.nfc_id || 'Unassigned'}
+                        {u.nfc_id ||
+                          userStickers.find((s) => s.payload?.nfc_id)?.payload?.nfc_id ||
+                          'Unassigned'}
                       </td>
-                      <td className="py-4 px-5 font-bold text-white">
-                        {u.sticker_count ?? 0}
+                      <td className="py-4 px-5">
+                        <p className="font-bold text-white">
+                          {userStickers.length} registered{' '}
+                          <span className="text-xs font-normal text-[#8E8475]">
+                            / {allowedCount} allowed
+                          </span>
+                        </p>
+                        {userStickers.length > 0 && (
+                          <p className="text-[11px] text-[#E6C76B] mt-0.5 truncate max-w-[200px]">
+                            {userStickers
+                              .map((s) => s.payload?.item_name || s.uid || 'Tag')
+                              .join(', ')}
+                          </p>
+                        )}
                       </td>
                       <td className="py-4 px-5 text-xs text-[#8E8475]">
                         {formatShortDate(u.created_at)}
